@@ -10,7 +10,7 @@
 
 namespace qflow {
 
-/** Typical x86-64 / Apple Silicon cache line size used for layout reasoning. */
+/** Typical x86-64 cache line size used for layout reasoning. */
 inline constexpr std::size_t kCacheLineBytes = 64;
 
 template <typename T>

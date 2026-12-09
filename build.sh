@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Configure, build, and test the QFlow C++ core.
+# Configure, build, and test QFlow on Linux, including the crypto recorder.
 #
 # Usage:
 #   bash build.sh                 # configure + build + run tests
@@ -17,9 +17,6 @@ BUILD_TYPE="Debug"
 CLEAR=0
 RUN=0
 RUN_TESTS=1
-
-# Prefer Homebrew CMake on macOS when it is not already on PATH.
-export PATH="/opt/homebrew/bin:/usr/local/bin:${PATH}"
 
 usage() {
   cat <<'EOF'
@@ -56,7 +53,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if ! command -v cmake >/dev/null 2>&1; then
-  echo "error: cmake not found. Install with: brew install cmake" >&2
+  echo "error: cmake not found. Install CMake with your system package manager." >&2
   exit 1
 fi
 
@@ -65,12 +62,11 @@ if [[ "${CLEAR}" -eq 1 ]]; then
   rm -rf "${BUILD_DIR}"
 fi
 
-# First configure with Python bindings may download pybind11 (needs network).
-# Disable with: QFLOW_BUILD_PYTHON=OFF bash build.sh
-CMAKE_ARGS=(-S "${ROOT}" -B "${BUILD_DIR}" -DCMAKE_BUILD_TYPE="${BUILD_TYPE}")
-if [[ -n "${QFLOW_BUILD_PYTHON:-}" ]]; then
-  CMAKE_ARGS+=(-DQFLOW_BUILD_PYTHON="${QFLOW_BUILD_PYTHON}")
-fi
+# The crypto recorder is part of the default build. Python bindings are
+# opt-in because their first build downloads pybind11.
+CMAKE_ARGS=(-S "${ROOT}" -B "${BUILD_DIR}" -DCMAKE_BUILD_TYPE="${BUILD_TYPE}"
+  -DQFLOW_BUILD_CRYPTO="${QFLOW_BUILD_CRYPTO:-ON}"
+  -DQFLOW_BUILD_PYTHON="${QFLOW_BUILD_PYTHON:-OFF}")
 
 echo "==> configuring (${BUILD_TYPE})"
 cmake "${CMAKE_ARGS[@]}"

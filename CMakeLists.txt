@@ -7,6 +7,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(QFLOW_BUILD_PYTHON "Build Python bindings via pybind11" ON)
+option(QFLOW_BUILD_CRYPTO "Build Binance Spot read-only recorder" OFF)
 
 find_package(Threads REQUIRED)
 
@@ -22,6 +23,7 @@ add_library(qflow_core
   cpp/src/protocol.cpp
   cpp/src/risk.cpp
   cpp/src/gateway.cpp
+  cpp/src/crypto_book.cpp
 )
 
 target_include_directories(qflow_core
@@ -54,6 +56,17 @@ qflow_add_test(qflow_indicator_test cpp/tests/indicator_test.cpp)
 qflow_add_test(qflow_spsc_test cpp/tests/spsc_test.cpp)
 qflow_add_test(qflow_protocol_test cpp/tests/protocol_test.cpp)
 qflow_add_test(qflow_risk_test cpp/tests/risk_test.cpp)
+qflow_add_test(qflow_crypto_book_test cpp/tests/crypto_book_test.cpp)
+
+add_executable(qflow_crypto_replay cpp/src/crypto_replay.cpp)
+target_link_libraries(qflow_crypto_replay PRIVATE qflow_core)
+
+if(QFLOW_BUILD_CRYPTO)
+  find_package(Boost 1.74 REQUIRED COMPONENTS system)
+  find_package(OpenSSL REQUIRED)
+  add_executable(qflow_crypto_record cpp/src/crypto_record.cpp)
+  target_link_libraries(qflow_crypto_record PRIVATE qflow_core Boost::system OpenSSL::SSL OpenSSL::Crypto)
+endif()
 
 if(QFLOW_BUILD_PYTHON)
   find_package(Python3 COMPONENTS Interpreter Development REQUIRED)

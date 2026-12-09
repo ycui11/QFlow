@@ -25,6 +25,7 @@ venv/
 
 # Generated / large sample market data
 data/demo_ticks.csv
+data/*.jsonl
 
 # Private study materials (do not commit)
 LEARNING_PLAN.md

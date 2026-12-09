@@ -9,14 +9,39 @@ market data → event engine → strategy → matcher/portfolio → (optional) P
 
 ## Build
 
-Requires CMake 3.20+, a C++17 compiler, and (for Python bindings) Python 3 development
-headers. The first configure with Python enabled downloads pybind11 via FetchContent.
+On Linux, install CMake 3.20+, a C++17 compiler, Boost.System, OpenSSL,
+and nlohmann/json development packages. For example on Debian/Ubuntu:
 
 ```bash
-bash build.sh                 # configure + build + ctest
-bash build.sh --run           # also run ./build/qflow_cli
-cmake -S . -B build -DQFLOW_BUILD_PYTHON=OFF   # C++ only
+sudo apt install cmake g++ libboost-system-dev libssl-dev nlohmann-json3-dev
 ```
+
+Python bindings are optional. Enabling them requires Python 3 development
+headers and downloads pybind11 on the first configure.
+
+```bash
+bash build.sh                 # core + crypto recorder/replay + ctest
+bash build.sh --run           # also run ./build/qflow_cli
+QFLOW_BUILD_PYTHON=ON bash build.sh  # also build Python bindings
+```
+
+## Crypto market data (read only)
+
+The Binance Spot recorder uses Boost.Beast, OpenSSL and nlohmann/json.
+It records public trades and depth updates with local receive timestamps in
+JSONL, along with REST depth snapshots. No API key or order submission is used.
+
+```bash
+bash build.sh
+./build/qflow_crypto_record BTCUSDT data/btcusdt.jsonl
+./build/qflow_crypto_replay data/btcusdt.jsonl
+```
+
+Stop recording with Ctrl-C. The replay checks depth update continuity and
+reports gaps. A failed connection exits with an error; restart the recorder
+to reconnect. Snapshot and diff quantities remain decimal strings until
+symbol filters are integrated. This is an ingestion prototype, not a trading
+gateway or an accurate execution simulator.
 
 ## Layout
 
