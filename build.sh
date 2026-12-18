@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Configure, build, and test QFlow on Linux, including the crypto recorder.
+# Configure, build, and test QFlow on Linux, including market data recorders.
 #
 # Usage:
 #   bash build.sh                 # configure + build + run tests
@@ -62,10 +62,11 @@ if [[ "${CLEAR}" -eq 1 ]]; then
   rm -rf "${BUILD_DIR}"
 fi
 
-# The crypto recorder is part of the default build. Python bindings are
+# The market data recorders are part of the default build. Python bindings are
 # opt-in because their first build downloads pybind11.
 CMAKE_ARGS=(-S "${ROOT}" -B "${BUILD_DIR}" -DCMAKE_BUILD_TYPE="${BUILD_TYPE}"
   -DQFLOW_BUILD_CRYPTO="${QFLOW_BUILD_CRYPTO:-ON}"
+  -DQFLOW_BUILD_EQUITIES="${QFLOW_BUILD_EQUITIES:-ON}"
   -DQFLOW_BUILD_PYTHON="${QFLOW_BUILD_PYTHON:-OFF}")
 
 echo "==> configuring (${BUILD_TYPE})"

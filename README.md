@@ -20,7 +20,7 @@ Python bindings are optional. Enabling them requires Python 3 development
 headers and downloads pybind11 on the first configure.
 
 ```bash
-bash build.sh                 # core + crypto recorder/replay + ctest
+bash build.sh                 # core + equities/crypto recorder and replay + ctest
 bash build.sh --run           # also run ./build/qflow_cli
 QFLOW_BUILD_PYTHON=ON bash build.sh  # also build Python bindings
 ```
@@ -42,6 +42,38 @@ reports gaps. A failed connection exits with an error; restart the recorder
 to reconnect. Snapshot and diff quantities remain decimal strings until
 symbol filters are integrated. This is an ingestion prototype, not a trading
 gateway or an accurate execution simulator.
+
+## US equities market data (read only)
+
+The Alpaca recorder subscribes to trades and top-of-book quotes over WebSocket.
+Use the probe to check DNS, TLS, and the WebSocket welcome message without
+credentials:
+
+```bash
+./build/qflow_equities_record --probe
+```
+
+For recording, enter your Alpaca API credentials without putting the secret in
+shell history. `FAKEPACA` uses Alpaca's test stream outside market hours too;
+other symbols use the IEX feed and require access to that feed.
+
+```bash
+read -r -p 'Alpaca key ID: ' APCA_API_KEY_ID
+read -rs -p 'Alpaca secret key: ' APCA_API_SECRET_KEY; echo
+export APCA_API_KEY_ID APCA_API_SECRET_KEY
+./build/qflow_equities_record FAKEPACA data/fakepaca.jsonl
+# Stop with Ctrl-C, then replay:
+./build/qflow_equities_replay data/fakepaca.jsonl
+# During US market hours, record real IEX quotes and trades:
+./build/qflow_equities_record AAPL data/aapl.jsonl
+```
+
+The recorder appends JSONL batches with local receive timestamps and
+reconnects and resubscribes after transport errors. It does not backfill
+messages missed while disconnected. Replay reads batches in file order and
+counts trades and quotes per symbol; it does not reconstruct an L2 book.
+The Binance recorder and its replay format are unchanged. Set
+`QFLOW_BUILD_CRYPTO=OFF` when running the build script to skip the Binance recorder.
 
 ## Layout
 
